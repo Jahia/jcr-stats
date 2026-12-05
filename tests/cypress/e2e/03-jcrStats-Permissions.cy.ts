@@ -86,6 +86,35 @@ describe('JCR Stats — permission enforcement', () => {
         })
     })
 
+    describe('Stored reports', () => {
+        const REPORT_HEADING = '<h1>JCR statistics</h1>'
+        let reportUrl: string
+
+        before(() => {
+            mutateComputeSizeAs(ALLOWED_USER)
+                .its('data.jcrStats.computeSize.flamegraphUrl')
+                .then((url: string) => {
+                    reportUrl = url
+                })
+        })
+
+        it('serves a stored report to a user granted only the module permission', () => {
+            cy.login(ALLOWED_USER, PASSWORD)
+            cy.request({ url: reportUrl, failOnStatusCode: false }).then((response) => {
+                expect(response.status).to.eq(200)
+                expect(response.body).to.contain(REPORT_HEADING)
+            })
+        })
+
+        it('does not serve a stored report to a user without the permission', () => {
+            cy.login(DENIED_USER, PASSWORD)
+            cy.request({ url: reportUrl, failOnStatusCode: false }).then((response) => {
+                expect(response.status).to.not.eq(200)
+                expect(String(response.body)).to.not.contain(REPORT_HEADING)
+            })
+        })
+    })
+
     describe('Admin UI authorization', () => {
         it('hides the admin panel from a user without the permission', () => {
             cy.login(DENIED_USER, PASSWORD)

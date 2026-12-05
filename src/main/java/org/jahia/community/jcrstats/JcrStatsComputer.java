@@ -40,6 +40,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
@@ -106,6 +107,9 @@ public class JcrStatsComputer {
     private static final int MAX_SNAPSHOT_BYTES = 50 * 1024 * 1024;
     /** Retention cap: at most this many snapshot files are kept; older ones are pruned on write. */
     private static final int MAX_SNAPSHOTS = 50;
+    /** Members of the system site's privileged group: server administration roles, jcr-stats administrators included. */
+    static final String STORE_READER_PRINCIPAL = "g:site-privileged";
+    static final String STORE_READER_ROLE = "privileged";
 
     /**
      * Computes the size statistics of the subtree rooted at {@code path} without writing anything.
@@ -252,7 +256,7 @@ public class JcrStatsComputer {
         try {
             return JCRTemplate.getInstance().doExecuteWithSystemSession((JCRSessionWrapper session) -> {
                 try (final InputStream graphStream = new FileInputStream(graphFile)) {
-                    final JCRNodeWrapper jcrStatsNode = mkdirs(session, JCR_STATS_BASE_PATH + "/" + storageFolder);
+                    final JCRNodeWrapper jcrStatsNode = storeFolder(session, JCR_STATS_BASE_PATH + "/" + storageFolder);
                     jcrStatsNode.uploadFile(FILE_NAME, graphStream, MediaType.TEXT_HTML_VALUE);
                     session.save();
                     return jcrStatsNode.getPath() + FileSystem.SEPARATOR + FILE_NAME;
@@ -424,7 +428,7 @@ public class JcrStatsComputer {
             // Fix 4: dedicated, properly-closed system session via JCRTemplate (not getCurrentSystemSession).
             return JCRTemplate.getInstance().doExecuteWithSystemSession((JCRSessionWrapper session) -> {
                 try (InputStream in = new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8))) {
-                    final JCRNodeWrapper folder = mkdirs(session, SNAPSHOTS_PATH);
+                    final JCRNodeWrapper folder = storeFolder(session, SNAPSHOTS_PATH);
                     folder.uploadFile(fileName, in, MediaType.APPLICATION_JSON_VALUE);
                     session.save();
                     final String storedPath = folder.getPath() + FileSystem.SEPARATOR + fileName;
@@ -746,6 +750,41 @@ public class JcrStatsComputer {
                 JcrConstants.NT_BASE, JCRContentUtils.sqlEncode(path));
         final QueryWrapper query = manager.createQuery(queryStmt, Query.JCR_SQL2);
         return query.execute().getNodes();
+    }
+
+    /** Creates {@code path} under the jcr-stats store and applies the store's access rules. */
+    private static JCRNodeWrapper storeFolder(JCRSessionWrapper session, String path) throws RepositoryException {
+        restrictStoreAccess(mkdirs(session, JCR_STATS_BASE_PATH));
+        return mkdirs(session, path);
+    }
+
+    /**
+     * Applies the store's access rules to an existing jcr-stats store, if any. Returns {@code true} when
+     * the store exists.
+     */
+    public static boolean restrictExistingStore() throws RepositoryException {
+        return Boolean.TRUE.equals(JCRTemplate.getInstance().doExecuteWithSystemSession((JCRSessionWrapper session) -> {
+            if (!session.nodeExists(JCR_STATS_BASE_PATH)) {
+                return Boolean.FALSE;
+            }
+            if (restrictStoreAccess(session.getNode(JCR_STATS_BASE_PATH))) {
+                session.save();
+            }
+            return Boolean.TRUE;
+        }));
+    }
+
+    /**
+     * Limits read access on the store folder to server administrators and to the system site's
+     * privileged members. Returns {@code true} when the folder's access rules changed.
+     */
+    static boolean restrictStoreAccess(JCRNodeWrapper storeRoot) throws RepositoryException {
+        if (storeRoot.getAclInheritanceBreak()) {
+            return false;
+        }
+        storeRoot.setAclInheritanceBreak(true);
+        storeRoot.grantRoles(STORE_READER_PRINCIPAL, Collections.singleton(STORE_READER_ROLE));
+        return true;
     }
 
     private static JCRNodeWrapper mkdirs(JCRSessionWrapper session, String path) throws RepositoryException {
