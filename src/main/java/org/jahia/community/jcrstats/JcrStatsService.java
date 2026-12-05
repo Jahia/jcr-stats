@@ -1,5 +1,6 @@
 package org.jahia.community.jcrstats;
 
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 import org.slf4j.Logger;
@@ -49,6 +50,17 @@ public class JcrStatsService {
         thread.setDaemon(true);
         return thread;
     });
+
+    @Activate
+    public void activate() {
+        executor.submit(() -> {
+            try {
+                JcrStatsComputer.restrictExistingStore();
+            } catch (RepositoryException | RuntimeException e) {
+                LOGGER.warn("Could not apply the access rules of the jcr-stats store: {}", e.toString());
+            }
+        });
+    }
 
     @Deactivate
     public void deactivate() {
