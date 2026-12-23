@@ -18,7 +18,7 @@ node_modules
 node
 yarn-error.log
 .yarn-integrity
-# Webpack chunks (only the main bundle is committed)
+# Vite build output
 src/main/resources/javascript/apps
 
 .env
@@ -27,3 +27,10 @@ src/main/resources/javascript/apps
 
 # Jest coverage output (consumed by Sonar, not committed)
 coverage
+
+# Yarn 4
+.yarn/*
+!.yarn/releases
+
+# Vite temporary files
+.__*

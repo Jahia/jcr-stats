@@ -1,6 +1,6 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
-import styles from './JcrStats.scss';
+import styles from './JcrStats.module.scss';
 import {formatBytes, signedBytes, diffTrees} from './jcrStatsUtils';
 import {JContentLink} from './JContentLink';
 

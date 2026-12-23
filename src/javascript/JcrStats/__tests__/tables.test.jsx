@@ -1,4 +1,5 @@
 import React from 'react';
+import {vi} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {TreeTable} from '../TreeTable';
 import {TopList} from '../TopList';
@@ -8,8 +9,8 @@ import {METRIC_SIZE} from '../jcrStatsUtils';
 
 // Lightweight i18n mock: t(key, opts) echoes the key and interpolates {{name}} so the
 // rendered markup is deterministic without loading real translation resources.
-// jest.mock is hoisted above the imports by babel-jest.
-jest.mock('react-i18next', () => ({
+// vi.mock is hoisted above the imports by Vitest.
+vi.mock('react-i18next', () => ({
     useTranslation: () => ({
         t: (key, opts) => {
             if (opts && typeof opts.name === 'string') {

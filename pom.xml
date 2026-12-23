@@ -4,7 +4,7 @@
     <parent>
         <artifactId>jahia-modules</artifactId>
         <groupId>org.jahia.modules</groupId>
-        <version>8.2.1.0</version>
+        <version>8.2.2.0</version>
     </parent>
     <groupId>org.jahia.community</groupId>
     <artifactId>jcr-stats</artifactId>
@@ -21,9 +21,9 @@
 
     <properties>
         <export-package>org.jahia.community.jcrstats</export-package>
-        <jahia-depends>default,graphql-dxm-provider</jahia-depends>
+        <jahia-depends>default,app-shell=4.1,graphql-dxm-provider</jahia-depends>
         <jahia-module-type>system</jahia-module-type>
-        <yarn.arguments>build:production</yarn.arguments>
+        <yarn.arguments>build</yarn.arguments>
         <jacoco.version>0.8.16</jacoco.version>
         <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
         <sonar.javascript.lcov.reportPaths>coverage/lcov.info</sonar.javascript.lcov.reportPaths>
