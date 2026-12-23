@@ -4,6 +4,8 @@ describe('JCR Stats - Admin UI', () => {
     const adminPath = '/jahia/administration/jcrStats'
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const getStatus: DocumentNode = require('graphql-tag/loader!../fixtures/graphql/query/getStatus.graphql')
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const getSnapshots: DocumentNode = require('graphql-tag/loader!../fixtures/graphql/query/getSnapshots.graphql')
 
     before(() => {
         cy.login()
@@ -238,9 +240,13 @@ describe('JCR Stats - Admin UI', () => {
         // right after we capture rowsBefore, defeating the post-delete "count decreased" assertion.
         cy.get('[role="status"]', { timeout: 30000 }).should('contain', 'saved to history')
         cy.get('[data-testid="jcrstats-snapshots"]', { timeout: 30000 }).should('be.visible')
-        cy.get('[data-testid="jcrstats-snapshots"] li')
-            .its('length')
+        // The banner shows as soon as the save resolves, but the list refetch it starts is not awaited:
+        // read the stored count from the server and wait until the list shows it, so rowsBefore is not
+        // taken from the list as it was before that refetch.
+        cy.apollo({ query: getSnapshots, fetchPolicy: 'no-cache' })
+            .then((r: { data: { jcrStats: { snapshots: unknown[] } } }) => r.data.jcrStats.snapshots.length)
             .then((rowsBefore) => {
+                cy.get('[data-testid="jcrstats-snapshots"] li', { timeout: 30000 }).should('have.length', rowsBefore)
                 // Delete uses an accessible inline two-step confirm (no native window.confirm):
                 // the first click arms the row, then the inline "Confirm delete" button performs it.
                 cy.get('[data-testid="jcrstats-snapshots"]').contains('button', 'Delete').first().click()
