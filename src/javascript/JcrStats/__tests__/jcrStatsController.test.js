@@ -1,3 +1,4 @@
+import {vi} from 'vitest';
 import {
     handlePolledStatus,
     applyComputedResult,
@@ -53,19 +54,19 @@ describe('readExclusions / readSnapshots null-safety', () => {
     });
 });
 
-// Build a setters object whose every member is a jest.fn(), so each branch's side effect is
+// Build a setters object whose every member is a vi.fn(), so each branch's side effect is
 // observable. `stop` and `setRunning`/`onResult` mirror the wiring in JcrStatsAdmin.
 const makeSetters = () => ({
-    setComputing: jest.fn(),
-    setStatus: jest.fn(),
-    setVisitedCount: jest.fn(),
-    stop: jest.fn(),
-    setRunning: jest.fn(),
-    onResult: jest.fn()
+    setComputing: vi.fn(),
+    setStatus: vi.fn(),
+    setVisitedCount: vi.fn(),
+    stop: vi.fn(),
+    setRunning: vi.fn(),
+    onResult: vi.fn()
 });
 
 // A fetchResult stub resolving to a given result (or rejecting), matching Apollo's lazy-query shape.
-const fetchResultResolving = result => jest.fn(() => Promise.resolve({data: {jcrStats: {result}}}));
+const fetchResultResolving = result => vi.fn(() => Promise.resolve({data: {jcrStats: {result}}}));
 
 describe('handlePolledStatus', () => {
     const baseCtx = overrides => ({
@@ -154,8 +155,8 @@ describe('applyComputedResult', () => {
     const handlers = overrides => ({
         isCancelled: () => false,
         isStale: () => false,
-        onResult: jest.fn(),
-        onError: jest.fn(),
+        onResult: vi.fn(),
+        onError: vi.fn(),
         ...overrides
     });
 
@@ -176,9 +177,9 @@ describe('applyComputedResult', () => {
     });
 
     it('calls onError when the fetch rejects', async () => {
-        const fetchResult = jest.fn(() => Promise.reject(new Error('network')));
+        const fetchResult = vi.fn(() => Promise.reject(new Error('network')));
         const h = handlers();
-        const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+        const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
         await applyComputedResult(fetchResult, '/p', h);
         expect(h.onError).toHaveBeenCalled();
         spy.mockRestore();

@@ -3,7 +3,7 @@ import {useLazyQuery, useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
 import {Button, Loader, Typography, Bar, Download, Upload} from '@jahia/moonstone';
 import {FlameGraph} from 'react-flame-graph';
-import styles from './JcrStats.scss';
+import styles from './JcrStats.module.scss';
 import {COMPUTE, CANCEL, GET_STATUS, GET_RESULT, GET_EXCLUSIONS, ADD_EXCLUSION, REMOVE_EXCLUSION, GET_SNAPSHOTS, SAVE_SNAPSHOT, DELETE_SNAPSHOT} from './JcrStats.gql';
 import {
     formatBytes,
