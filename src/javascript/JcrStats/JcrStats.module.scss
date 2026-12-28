@@ -11,47 +11,27 @@
   border: 0;
 }
 
-.js_container {
-  font-family: 'Nunito Sans', sans-serif;
-  color: var(--color-dark, #131c21);
-  /* Full width so the flamegraph can use the whole admin content area */
+/* The wrapper of LayoutContent wraps its flex column, so the content takes the width of the page. */
+.js_layout {
+  flex-wrap: nowrap;
   width: 100%;
-  box-sizing: border-box;
-  padding: var(--spacing-large, 24px);
-  /* The Jahia admin (moonstone) settings frame is a fixed-height, overflow:hidden
-     region — each route must own its own scrolling. Without this, once the results +
-     flamegraph + Saved-executions/Exclusions panels stack taller than the frame the
-     bottom is clipped and no vertical scrollbar appears. Fill the frame and scroll
-     internally; border-box keeps the 24px padding inside the scroll box. */
-  height: 100%;
-  overflow-y: auto;
 }
 
-.js_header h2 {
-  margin: 0 0 0 1.5625rem;
-  padding: 0;
-  font-size: 1.5625rem;
-  /* A-9: line-height ~1.2 and no nowrap so the heading reflows (wraps) at 400% zoom
-     (WCAG 1.4.10) instead of being clipped by the huge line-height + ellipsis. */
-  line-height: 1.2;
+/* The white card that holds the content of the page, on the grey background of the administration. */
+.js_card {
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .js_description {
-  margin-bottom: var(--spacing-large, 24px);
-  padding: var(--spacing-medium, 16px);
-  background: var(--color-light, #fdfdfd);
-  /* M-2: non-text UI boundary — SC 1.4.11 needs only 3:1; #006fa0 (~5.9:1 on white) clears it. */
-  border-left: 3px solid var(--color-accent, #006fa0);
-  border-radius: 0 var(--radius, 4px) var(--radius, 4px) 0;
-  max-width: 900px;
+  margin-bottom: var(--moon-spacing-large);
 }
 
 .js_form {
   display: flex;
   align-items: center;
   gap: var(--spacing-medium, 16px);
-  margin-bottom: var(--spacing-large, 24px);
-  max-width: 900px;
+  flex-wrap: wrap;
 }
 
 .js_label {
@@ -62,19 +42,13 @@
 
 .js_input {
   flex: 1;
-  padding: 6px 10px;
-  /* A-10: darkened from #767676 for a more robust non-text contrast (SC 1.4.11). */
-  border: 1px solid #6b6b6b;
-  border-radius: var(--radius, 4px);
-  font-size: 0.875rem;
-  font-family: 'Nunito Sans', sans-serif;
+  min-width: 240px;
+}
 
-  &:focus-visible {
-    /* M-2: darkened focus outline — #0a5a78 achieves ≥3:1 against white backgrounds */
-    outline: 2px solid #0a5a78;
-    outline-offset: 2px;
-    border-color: #0a5a78;
-  }
+/* The doubled class outranks the light border of the Moonstone Input.
+   A-10: darkened from #767676 for a more robust non-text contrast (SC 1.4.11). */
+.js_input.js_input {
+  border-color: #6b6b6b;
 }
 
 .js_running {
@@ -97,6 +71,11 @@
   font-size: 0.8125rem;
   margin-bottom: var(--spacing-medium, 16px);
   border: 1px solid transparent;
+
+  /* The banner follows the form card, which has no margin of its own. */
+  .js_card + & {
+    margin-top: var(--moon-spacing-large);
+  }
 
   &--error {
     background: #fdecea;
@@ -126,8 +105,6 @@
 }
 
 .js_interactive {
-  margin-top: var(--spacing-medium, 16px);
-
   /* H-5: suppress the focus ring only when the region receives programmatic focus
      (tabIndex={-1}) via mouse — the visible content already makes the context clear.
      Using :focus-visible keeps a visible indicator for keyboard / programmatic focus
@@ -173,6 +150,7 @@
 }
 
 .js_select {
+  min-height: 32px;
   padding: 6px 10px;
   /* A-10: darkened from #767676 for a more robust non-text contrast (SC 1.4.11). */
   border: 1px solid #6b6b6b;
@@ -199,11 +177,6 @@
 .js_flamegraph_react foreignObject,
 .js_flamegraph_react foreignObject div {
   transition: none !important;
-}
-
-.js_form {
-  flex-wrap: wrap;
-  max-width: none;
 }
 
 /* Tree-table / Largest / Diff views */
@@ -312,9 +285,9 @@
   expressed a preference for reduced motion at the OS level.
 */
 @media (prefers-reduced-motion: reduce) {
-  .js_container *,
-  .js_container *::before,
-  .js_container *::after {
+  .js_layout *,
+  .js_layout *::before,
+  .js_layout *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -366,14 +339,6 @@
   100% { margin-left: 100%; }
 }
 
-.js_exclusions {
-  margin: var(--spacing-medium, 16px) 0;
-  padding: var(--spacing-medium, 16px);
-  border: 1px solid #d3d7db;
-  border-radius: var(--radius, 4px);
-  background: #f7f8f9;
-}
-
 .js_exclusions_list {
   list-style: none;
   margin: var(--spacing-small, 8px) 0 0;
@@ -397,7 +362,7 @@
 .js_exclusions_path {
   font-family: monospace;
   font-size: 0.8125rem;
-  /* ≥7:1 on the #f7f8f9 panel background (AAA 1.4.6) */
+  /* ≥7:1 on the white card (AAA 1.4.6) */
   color: #222829;
   word-break: break-all;
 }
@@ -418,7 +383,7 @@
 
 .js_snapshot_meta {
   font-size: 0.75rem;
-  /* ≥7:1 on the #f7f8f9 panel background (AAA 1.4.6) */
+  /* ≥7:1 on the white card (AAA 1.4.6) */
   color: #3d4450;
 }
 

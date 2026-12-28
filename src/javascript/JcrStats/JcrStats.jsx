@@ -1,7 +1,7 @@
 import React, {useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo} from 'react';
 import {useLazyQuery, useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
-import {Button, Loader, Typography, Bar, Download, Upload} from '@jahia/moonstone';
+import {Bar, Button, Download, Header, Input, LayoutContent, Loader, Paper, Typography, Upload} from '@jahia/moonstone';
 import {FlameGraph} from 'react-flame-graph';
 import styles from './JcrStats.module.scss';
 import {COMPUTE, CANCEL, GET_STATUS, GET_RESULT, GET_EXCLUSIONS, ADD_EXCLUSION, REMOVE_EXCLUSION, GET_SNAPSHOTS, SAVE_SNAPSHOT, DELETE_SNAPSHOT} from './JcrStats.gql';
@@ -330,7 +330,7 @@ const ExclusionsPanel = ({t, exclusions, onRemove}) => {
     }
 
     return (
-        <section className={styles.js_exclusions} aria-label={t('label.excludedPaths')}>
+        <Paper className={styles.js_card} aria-label={t('label.excludedPaths')}>
             <Typography className={styles.js_label}>{t('label.excludedPaths')}</Typography>
             <Typography className={styles.js_hint}>{t('label.excludeHint')}</Typography>
             <ul className={styles.js_exclusions_list}>
@@ -347,7 +347,7 @@ const ExclusionsPanel = ({t, exclusions, onRemove}) => {
                     </li>
                 ))}
             </ul>
-        </section>
+        </Paper>
     );
 };
 
@@ -442,7 +442,7 @@ const SnapshotsPanel = ({t, snapshots, confirmingDeletePath, onView, onCompare, 
     }
 
     return (
-        <section className={styles.js_exclusions} aria-label={t('label.savedExecutions')} data-testid="jcrstats-snapshots">
+        <Paper className={styles.js_card} aria-label={t('label.savedExecutions')} data-testid="jcrstats-snapshots">
             <Typography className={styles.js_label}>{t('label.savedExecutions')}</Typography>
             <Typography className={styles.js_hint}>{t('label.snapshotsHint')}</Typography>
             <ul className={styles.js_exclusions_list}>
@@ -466,7 +466,7 @@ const SnapshotsPanel = ({t, snapshots, confirmingDeletePath, onView, onCompare, 
                     </li>
                 ))}
             </ul>
-        </section>
+        </Paper>
     );
 };
 
@@ -870,7 +870,43 @@ export const JcrStatsAdmin = () => {
     const isInfo = INFO_STATUSES.includes(status);
 
     return (
-        <div className={styles.js_container} data-testid="jcrstats-container">
+        <LayoutContent
+            hasPadding
+            className={styles.js_layout}
+            data-testid="jcrstats-container"
+            header={
+                <Header
+                    title={t('label.title')}
+                    mainActions={
+                        <>
+                            {/*
+                              A-7: the Load button programmatically triggers the sr-only file input; give it an
+                              aria-label spelling out its purpose ("Load data — load statistics snapshot file")
+                              since the visible "Load data" label alone doesn't announce what it opens.
+                              E-8: title explains why it is disabled during a computation.
+                            */}
+                            <Button
+                                size="big"
+                                icon={<Upload/>}
+                                label={t('label.load')}
+                                aria-label={`${t('label.load')} — ${t('label.loadFileLabel')}`}
+                                title={computing ? t('label.loadDisabledHint') : undefined}
+                                isDisabled={computing}
+                                onClick={openLoadDialog}
+                            />
+                            <Button
+                                size="big"
+                                color="accent"
+                                icon={<Bar/>}
+                                label={t('label.compute')}
+                                isDisabled={computing}
+                                onClick={handleCompute}
+                            />
+                        </>
+                    }
+                />
+            }
+        >
             {/*
               M-3/M-4: Single polite status region for success / info announcements.
               The visible error banner below carries role="alert" so it serves as the
@@ -880,23 +916,17 @@ export const JcrStatsAdmin = () => {
                 {isSuccess || isInfo ? t(`label.${status}`) : ''}
             </div>
 
-            <div className={styles.js_header}>
-                <h2>{t('label.title')}</h2>
-            </div>
-
-            <div className={styles.js_description}>
-                <Typography>{t('label.description')}</Typography>
-            </div>
-
             {/*
-              M-5: Form controls wrapped in a <section> with a sr-only heading so
+              M-5: Form controls wrapped in a labelled <section> (the Paper) so
               landmarks are meaningful to AT users without altering visual layout.
             */}
-            <section aria-label={t('label.formRegionLabel')}>
+            <Paper className={styles.js_card} aria-label={t('label.formRegionLabel')}>
+                <Typography className={styles.js_description}>{t('label.description')}</Typography>
                 <div className={styles.js_form}>
                     <label className={styles.js_label} htmlFor="jcrstats-path">{t('label.path')}</label>
-                    <input
+                    <Input
                         id="jcrstats-path"
+                        size="big"
                         type="text"
                         className={styles.js_input}
                         value={path}
@@ -915,22 +945,6 @@ export const JcrStatsAdmin = () => {
                         <option value={METRIC_SIZE}>{t('label.metricSize')}</option>
                         <option value={METRIC_NODES}>{t('label.metricNodes')}</option>
                     </select>
-                    <Button size="big" color="accent" icon={<Bar/>} label={t('label.compute')} isDisabled={computing} onClick={handleCompute}/>
-                    {/*
-                      A-7: the Load button programmatically triggers the sr-only file input; give it an
-                      aria-label spelling out its purpose ("Load data — load statistics snapshot file")
-                      since the visible "Load data" label alone doesn't announce what it opens.
-                      E-8: title explains why it is disabled during a computation.
-                    */}
-                    <Button
-                        size="big"
-                        icon={<Upload/>}
-                        label={t('label.load')}
-                        aria-label={`${t('label.load')} — ${t('label.loadFileLabel')}`}
-                        title={computing ? t('label.loadDisabledHint') : undefined}
-                        isDisabled={computing}
-                        onClick={openLoadDialog}
-                    />
                     {/*
                       H-3: Hidden file input is clipped (sr-only) rather than display:none so AT can
                       discover it, with an associated <label>. The Load button triggers it programmatically.
@@ -949,7 +963,7 @@ export const JcrStatsAdmin = () => {
                         onChange={handleFileSelected}
                     />
                 </div>
-            </section>
+            </Paper>
 
             {computing && (
                 <RunningProgress
@@ -992,11 +1006,11 @@ export const JcrStatsAdmin = () => {
                   H-5: tabIndex={-1} allows programmatic focus on view change without
                   inserting this container into the natural tab order.
                 */
-                <section
+                <Paper
                     ref={resultsRegionRef}
                     aria-label={t('label.resultsRegionLabel')}
                     tabIndex={-1}
-                    className={styles.js_interactive}
+                    className={`${styles.js_card} ${styles.js_interactive}`}
                 >
                     <div className={styles.js_interactive_head}>
                         <label className={styles.js_label} htmlFor="jcrstats-view">{t('label.view')}</label>
@@ -1027,12 +1041,12 @@ export const JcrStatsAdmin = () => {
                     {view === VIEW_TABLE && <TreeTable key={treePath} tree={tree} metric={metric}/>}
                     {view === VIEW_LARGEST && <TopList key={treePath} tree={tree} metric={metric}/>}
                     {view === VIEW_DIFF && baseline && <DiffTable baseline={baseline} current={tree}/>}
-                </section>
+                </Paper>
             )}
 
             {/* Exclusions stays BELOW the results so it never consumes vertical space above the
                 flamegraph (which, in a short viewport, would push it past the bottom). */}
             <ExclusionsPanel t={t} exclusions={exclusions} onRemove={handleRemoveExclusion}/>
-        </div>
+        </LayoutContent>
     );
 };
