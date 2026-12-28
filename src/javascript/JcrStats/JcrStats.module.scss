@@ -138,9 +138,12 @@
 .js_interactive_head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: var(--spacing-medium, 16px);
   flex-wrap: wrap;
+
+  > button {
+    margin-left: auto;
+  }
 }
 
 .js_hint {
