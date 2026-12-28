@@ -49,6 +49,13 @@
    A-10: darkened from #767676 for a more robust non-text contrast (SC 1.4.11). */
 .js_input.js_input {
   border-color: #6b6b6b;
+
+  /* Moonstone draws a pale focus outline (1.74:1 on white) with a rule of high specificity: the repeated pseudo-class outranks it. */
+  &:focus-within:focus-within {
+    outline: 2px solid #0a5a78;
+    outline-offset: 2px;
+    border-color: #0a5a78;
+  }
 }
 
 .js_running {
