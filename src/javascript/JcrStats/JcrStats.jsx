@@ -921,7 +921,9 @@ export const JcrStatsAdmin = () => {
               landmarks are meaningful to AT users without altering visual layout.
             */}
             <Paper className={styles.js_card} aria-label={t('label.formRegionLabel')}>
-                <Typography className={styles.js_description}>{t('label.description')}</Typography>
+                <div className={styles.js_description}>
+                    <Typography>{t('label.description')}</Typography>
+                </div>
                 <div className={styles.js_form}>
                     <label className={styles.js_label} htmlFor="jcrstats-path">{t('label.path')}</label>
                     <Input
