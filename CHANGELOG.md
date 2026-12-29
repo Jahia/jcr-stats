@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Standard page layout** — The page uses the header of the other administration pages: the title and the **Compute** and **Load data** buttons are in the header, and the content is in white cards.
 - **Unified data store / simpler comparison UI** — **Load data** now also stores the loaded file as a server snapshot (new `jcrStats.saveSnapshot` mutation), so loaded data joins the **Saved executions** history like a computed run. The standalone **Compare with…** button (file-based baseline upload) was removed — comparison is now driven from the Saved executions list (**View** one run, **Compare** another). The diff view itself is unchanged.
 
 ### Fixed

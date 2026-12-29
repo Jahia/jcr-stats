@@ -30,7 +30,7 @@ describe('JCR Stats - Admin UI', () => {
     it('shows the page title', () => {
         cy.login()
         cy.visit(adminPath)
-        cy.contains('h2', 'JCR Statistics', { timeout: 30000 }).should('be.visible')
+        cy.contains('h1', 'JCR Statistics', { timeout: 30000 }).should('be.visible')
     })
 
     it('shows the path input with a default value', () => {
@@ -101,10 +101,15 @@ describe('JCR Stats - Admin UI', () => {
                 expect(rect.height, 'flamegraph height').to.be.at.least(300)
             })
             // The Saved executions panel now sits above the results, so on a short viewport the
-            // flamegraph can extend past the window bottom. That is intentional: the route
-            // container owns a vertical scrollbar (overflow-y:auto), so nothing is ever clipped.
-            cy.get('[data-testid="jcrstats-container"]').then(($c) => {
-                expect(win.getComputedStyle($c[0]).overflowY, 'route container scrolls vertically').to.eq('auto')
+            // flamegraph can extend past the window bottom. That is intentional: the content of the
+            // page layout owns a vertical scrollbar (overflow-y:auto), so nothing is ever clipped.
+            cy.get('[data-testid="jcrstats-flamegraph-react"]').then(($el) => {
+                const container = $el[0].closest('[data-testid="jcrstats-container"]')
+                const scrollers = $el
+                    .parents()
+                    .toArray()
+                    .filter((el) => container.contains(el) && win.getComputedStyle(el).overflowY === 'auto')
+                expect(scrollers, 'layout content scrolls vertically').to.have.length(1)
             })
         })
     })

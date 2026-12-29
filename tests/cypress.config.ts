@@ -30,6 +30,8 @@ export default defineConfig({
             // eslint-disable-next-line @typescript-eslint/no-var-requires
             return require('./cypress/plugins/index.js')(on, config);
         },
+        // A cold visit of /jahia/administration waits until app-shell has loaded every UI extension, which can take longer than the 4 s default.
+        defaultCommandTimeout: 15000,
         excludeSpecPattern: '*.ignore.ts',
         baseUrl: 'http://localhost:8080'
     },
